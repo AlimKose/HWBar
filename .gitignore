@@ -1,0 +1,38 @@
+# --- derleme cikti ve calisma artiklari ---------------------------------------
+# dist/ urunun kendisi ama YENIDEN URETILEBILIR (build.cmd). Depoyu 3 MB'lik
+# ikili dosyalarla sismekten korur. Surum yayinlarken exe'yi Release'e ekle.
+dist/
+
+# LHM cekirdek surucusunun exe'yi dist/'ten kosarken biraktigi artik.
+# Kaynak DEGIL, imzali surucu bizim degil -- asla commit'lenmez.
+*.sys
+
+# elle alinmis surum yedegi (build.cmd uretmez, biri elle kopyalamis)
+*_prev.exe
+
+# --- elle indirilmis NuGet paketleri ------------------------------------------
+# lib/ 45 MB ve tamamen turetilebilir: acilmis nupkg'ler + zip'leri.
+# Derlemeye GIRMEZ; derleme yalnizca ref/ icindeki iki DLL'i kullanir.
+# ref/ BILEREK ignore EDILMEDI: exe'ye gomulen ikili tam o iki dosya, surumleri
+# (LHM 0.9.4 + HidSharp 2.6.4) sabitlenmeli, yoksa derleme tekrarlanabilir olmaz.
+lib/
+
+
+# --- Store yapisi + paketleme ciktilari (hepsi yeniden uretilebilir) -----------
+# build-store.cmd uretir
+dist-store/
+# packaging/make-msix.cmd uretir
+dist-msix/
+# packaging/make-assets.ps1 uretir (45 png). Tasarimin kaynagi script'in kendisi.
+packaging/Assets/
+# packaging/make-shots.ps1 uretir. Magaza ekran goruntuleri: yeniden uretilebilir
+# VE tum masaustunu tasiyor -- ne olduguna bakilmadan depoya girmemeli.
+dist-shots/
+
+# --- Windows / editor -------------------------------------------------------
+Thumbs.db
+desktop.ini
+*.pdb
+*.suo
+*.user
+.vs/

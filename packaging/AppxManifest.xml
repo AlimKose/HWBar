@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HWBar - Microsoft Store paket bildirimi (MSIX / Desktop Bridge).
+
+  ⚠️ UC ALAN PARTNER CENTER'DAN GELIR, ELLE UYDURULMAZ:
+     Identity/@Name        -> Partner Center > Urun > Urun kimligi > "Paket/Kimlik adi"
+     Identity/@Publisher   -> ayni sayfadaki "Yayimci kimligi" (CN=... tam metni)
+     PublisherDisplayName  -> magazada gorunen yayimci adi
+  Bu ucu esitlenmeden yuklenen paket "kimlik uyusmuyor" hatasiyla reddedilir.
+
+  Yetki notu: yalnizca runFullTrust var. Yukseltme (requireAdministrator) ve
+  cekirdek surucusu Store'da MUMKUN DEGIL - bu yuzden Store yapisi surucusuzdur.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 rescap">
+
+  <!-- YER TUTUCU. Paketlemeden once Partner Center > Product Identity sayfasindaki
+       degerleri kopyala; uydurulan deger "kimlik uyusmuyor" ile reddedilir. -->
+  <Identity
+    Name="YOUR-PUBLISHER.HWBar"
+    Publisher="CN=00000000-0000-0000-0000-000000000000"
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>HWBar</DisplayName>
+    <!-- Partner Center'daki "yayimci goruntu adi" ile BIREBIR ayni olmali. -->
+    <PublisherDisplayName>AlimKose</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.scale-100.png</Logo>
+    <Description>A tiny always-on-top bar and tray tiles showing CPU, GPU and RAM usage.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 1809 (17763): MSIX + tepsi ikonu + GPU Engine sayaclari icin guvenli taban -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0"
+                        MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <!-- TEK DIL: en-US (karar 2026-08-09). tr-TR bildirimi KALDIRILDI.
+       Sebep politika 10.7: "The text of your product's description must be localized in
+       each language that you declare." Bildirilen her dil, Partner Center'da ayri bir
+       magaza aciklamasi borcudur; Store hedefi Ingilizce (bkz. src/HWBar.cs T sinifi yorumu).
+       NOT: arayuz calisma zamaninda hala cift dilli (T.S(en,tr), sistem TR ise Turkce);
+       bu bir kaynak dosyasi degil kod ici secim, manifest bildirimiyle ilgisi yok.
+       (Iki tire yan yana XML yorumunda YASAK - bu satirlar bir kez o yuzden paketi dusurdu.)
+       Geri eklersen Turkce magaza aciklamasini da yazmak ZORUNLU olur. -->
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="HWBar" Executable="HWBar.exe"
+                 EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="HWBar"
+        Description="CPU, GPU and RAM at a glance - a tiny bar plus number tiles in the system tray."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#16181C" />
+      </uap:VisualElements>
+
+      <!-- Acilista baslatma: paketlenmis uygulamada schtasks CALISMAZ, dogru yol budur.
+           Enabled="true" (karar 2026-08-09): bir durum cubugunun degeri surekli orada
+           olmasindan gelir. Pro yapidaki karsiligi ilk acilista kurulan schtasks gorevi.
+           Kullanici Ayarlar > Uygulamalar > Baslangic'tan kapatabilir; Windows ayrica
+           yeni bir baslangic uygulamasi eklendigini kendisi bildirir. -->
+      <Extensions>
+        <uap5:Extension Category="windows.startupTask">
+          <uap5:StartupTask TaskId="HWBarStartup" Enabled="true" DisplayName="HWBar" />
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

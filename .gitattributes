@@ -1,0 +1,13 @@
+# Metin dosyalarinda satir sonu normalize edilsin (depoda LF, is kopyasinda CRLF).
+* text=auto
+
+# Kaynak Windows araclariyla duzenleniyor -- is kopyasinda CRLF sabit.
+*.cs      text eol=crlf
+*.cmd     text eol=crlf
+*.manifest text eol=crlf
+
+# Ucuncu taraf ikili bagimliliklar: asla diff'lenmez, asla donusturulmez.
+# (Donusturulurse exe'ye gomulen /resource: bozulur -- sessiz calisma-zamani hatasi.)
+*.dll     binary
+*.exe     binary
+*.sys     binary
