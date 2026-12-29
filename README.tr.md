@@ -6,6 +6,14 @@ HWBar, Windows için hafif bir donanım göstergesidir. CPU yükü, CPU sıcakl�
 RAM kullanımını ince, saydam bir çubukta ve saatin yanında canlı sayı ikonları olarak gösterir.
 Tek küçük exe: kurulum yok, .NET indirmesi yok, veri toplama yok, ağ bağlantısı yok.
 
+![Windows 11 görev çubuğunda saatin yanındaki HWBar CPU, kısılma ve RAM ikonları](docs/taskbar.png)
+
+## İndirme
+
+`HWBar.exe` dosyasını [son sürümden](https://github.com/AlimKose/HWBar/releases/latest) indir ve çalıştır.
+Kurulum ve yönetici hakkı gerekmez. Bu, sürücüsüz yapıdır; CPU sıcaklığını göstermez. Dosya kod imzalı
+değil, Windows SmartScreen ilk açılışta uyarabilir; SHA-256 değeri sürüm sayfasında yazar.
+
 ## Özellikler
 
 - **Ekran çubuğu**: istediğin yere sürükle, köşeye ya da kenara sabitle, görev çubuğunun üzerine koy.
@@ -27,7 +35,7 @@ Okunamayan sensör `--` gösterir. HWBar tahmini değer yazmaz.
 | CPU sıcaklığı | var | yok, çekirdek sürücüsü ister |
 | Yönetici hakkı | gerekir | gerekmez |
 
-Hazır indirme henüz yok. Derlemek tek komut, SDK gerekmez.
+Sürümde yalnız sürücüsüz yapı var. Tam yapı dağıtılmıyor; tek komutla kendin derlersin, SDK gerekmez.
 
 **Güvenlik notu:** Tam yapı, LibreHardwareMonitorLib 0.9.4 içindeki **WinRing0** sürücüsünü kurar. Bu
 sürücünün bilinen bir açığı var ([CVE-2020-14979](https://nvd.nist.gov/vuln/detail/CVE-2020-14979)) ve

@@ -156,26 +156,47 @@ class StoreReader : ISensorReader
         return r;
     }
 
-    // "GPU Engine" kategorisinde her surec/motor icin ayri ornek var; 3D motorlarinin
-    // toplami pratikte Gorev Yoneticisi'ndeki GPU yuzdesine karsilik gelir.
+    // "GPU Engine" kategorisinde her surec + motor icin ayri ornek var. Ayni motorun
+    // surecleri TOPLANIR, sonra en dolu 3D motoru alinir (iki kart varsa toplanmaz).
+    //
+    // Sayac Timer100Ns'dir: RawValue yuzde DEGIL, birikmis sure. Yuzde ancak iki ornegin
+    // farkindan cikar. Eskiden RawValue toplaniyordu ve NVIDIA'siz makinede GPU surekli
+    // %100 gorunurdu (olculdu 2026-12-29: ham toplam 122203187109, dogru deger %1,3).
+    // Ilk turda onceki ornek yok -> null.
+    Dictionary<string, CounterSample> _gpuPrev;
+
     float? GpuLoadFromCounters()
     {
         try
         {
-            float total = 0;
-            InstanceDataCollectionCollection data = _gpuEngine.ReadCategory();
-            InstanceDataCollection util = data["Utilization Percentage"];
+            InstanceDataCollection util = _gpuEngine.ReadCategory()["Utilization Percentage"];
             if (util == null) return null;
+            Dictionary<string, CounterSample> now = new Dictionary<string, CounterSample>();
+            Dictionary<string, float> engines = new Dictionary<string, float>();
             foreach (System.Collections.DictionaryEntry e in util)
             {
                 string name = (string)e.Key;
-                if (name.IndexOf("engtype_3D", StringComparison.OrdinalIgnoreCase) < 0) continue;
-                total += ((InstanceData)e.Value).RawValue;
+                int luid = name.IndexOf("luid_", StringComparison.OrdinalIgnoreCase);
+                if (luid < 0 || name.IndexOf("engtype_3D", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                CounterSample cur = ((InstanceData)e.Value).Sample;
+                now[name] = cur;
+                CounterSample prev;
+                if (_gpuPrev == null || !_gpuPrev.TryGetValue(name, out prev)) continue;
+                float v = CounterSample.Calculate(prev, cur);
+                if (!(v > 0)) continue;
+                string engine = name.Substring(luid);
+                float sum;
+                engines.TryGetValue(engine, out sum);
+                engines[engine] = sum + v;
             }
-            if (total > 100) total = 100;
-            return total;
+            bool first = _gpuPrev == null;
+            _gpuPrev = now;
+            if (first) return null;
+            float best = 0;
+            foreach (float v in engines.Values) if (v > best) best = v;
+            return best > 100 ? 100 : best;
         }
-        catch { return null; }
+        catch (Exception ex) { Log.Error("gpu-engine", ex); return null; }
     }
 
     public string Dump()

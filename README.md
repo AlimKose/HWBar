@@ -6,6 +6,15 @@ HWBar is a lightweight hardware monitor for Windows. It shows CPU load, CPU temp
 GPU temperature and RAM usage in a thin translucent bar, and as live number icons next to your clock.
 One small executable: no installer, no .NET download, no telemetry, no network connections.
 
+![HWBar CPU, throttling and RAM icons next to the clock on the Windows 11 taskbar](docs/taskbar.png)
+
+## Download
+
+Get `HWBar.exe` from the [latest release](https://github.com/AlimKose/HWBar/releases/latest) and run it.
+Nothing to install, no administrator rights. This is the driver-free build, so it does not show CPU
+temperature. The file is not code-signed, so Windows SmartScreen may warn on first start; the release page
+lists its SHA-256.
+
 ## Features
 
 - **On-screen bar**: drag it anywhere, snap it to a corner or edge, or place it over the taskbar.
@@ -29,7 +38,8 @@ A sensor that cannot be read shows `--`. HWBar never fills in an estimated value
 | Administrator rights | required | not required |
 | Sensor source | LibreHardwareMonitorLib and NVML | Windows performance counters and NVML |
 
-There is no prebuilt download yet. Building takes one command and no SDK.
+The release contains the driver-free build. The full build is not distributed: build it yourself with one
+command, no SDK needed.
 
 ### Security note on the full build
 
